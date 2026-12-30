@@ -1,0 +1,38 @@
+
+name: Build Telegram X APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'TelegramX_Android_GitHub_Build.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: |
+          unzip -q TelegramX_Android_GitHub_Build.zip -d extracted
+          gradle -p extracted/TelegramX_Android :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelegramX-debug-apk
+          path: extracted/TelegramX_Android/app/build/outputs/apk/debug/app-debug.apk
